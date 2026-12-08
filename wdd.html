@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Web Design and Development Workbook</title>
+<title>Web Design and Development Workbook · Higher Computing Science</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -80,6 +80,9 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 21px; margin
 .tbl { border-collapse: collapse; margin: 10px 0; font-size: 15.5px; }
 .tbl th, .tbl td { text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); }
 .tbl th { color: var(--muted); font-weight: 700; }
+.gantt th, .gantt td { text-align: center; padding: 6px 10px; min-width: 38px; }
+.gantt th:first-child, .gantt td:first-child { text-align: left; }
+.gantt td.gantt-on { background: var(--accent); border-bottom: 2px solid var(--surface, #fff); }
 .fig { margin: 22px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
 .fig svg { width: 100%; min-width: 520px; height: auto; display: block; }
 
@@ -169,6 +172,14 @@ input.gap { padding: 3px 6px; font-family: var(--font-mono); margin: 0 2px; }
 .stdin { font: 14px/1.4 var(--font-mono); width: min(360px, 100%); }
 .console { background: #120e1f; color: #d8f3e8; font: 14px/1.5 var(--font-mono); padding: 12px 14px; border-radius: 10px; white-space: pre-wrap; margin: 12px 0 0; max-height: 320px; overflow: auto; }
 .console.err { color: #ffd0c8; }
+.callout { border-left: 4px solid var(--accent); background: var(--surface-2); padding: 10px 14px; border-radius: 8px; margin: 14px 0; }
+.preview-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.preview-bar p { margin: 0; }
+.width-toggle { display: flex; gap: 6px; }
+.small-btn { padding: 4px 10px; font-size: 13px; }
+.preview { max-width: 100%; transition: width .2s; }
+.file-label { margin: 10px 0 4px; font-weight: 700; }
+.php-task .console { margin-top: 8px; }
 .stdin-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .stdin-row[hidden] { display: none; }
 .stdin-in { flex: 1; min-width: 0; font: 14px/1.4 var(--font-mono); padding: 8px 10px; border-radius: 8px; border: 2px solid var(--accent, #6a4bb5); background: transparent; color: inherit; }
@@ -225,6 +236,7 @@ button:disabled { opacity: .55; cursor: progress; }
   <main id="main"></main>
 </div>
 <script>
+const COURSE = "Higher Computing Science";
 // ---------- pure logic (tested in node) ----------
 function toTwos(n, bits) {
   if (n < 0) n = n + 2 ** bits;
@@ -521,7 +533,7 @@ header, footer { ... }    /* grouping: both */
   intentions: ["I can use display, float and clear", "I can build a horizontal navigation bar with a hover effect"],
   recall: [ { type: "match", id: "5r1", q: "Recall: which selector?", options: ["Grouping", "Descendant"], items: [["h1, h2", 0], ["main p", 1]] } ],
   blocks: [
-    { type: "text", html: `<h3>Display, float and clear</h3><ul><li><span class="mono">display: block</span> starts a new line and fills the width; <span class="mono">inline</span> sits in the line of text; <span class="mono">none</span> hides the element.</li><li><span class="mono">float: left</span> lets elements line up side by side as columns.</li><li><span class="mono">clear: both</span> moves an element below every float.</li></ul>
+    { type: "text", html: `<h3>Display, float and clear</h3><ul><li><span class="mono">display: block</span> starts a new line and fills the width; <span class="mono">inline</span> sits in the line of text; <span class="mono">none</span> hides the element.</li><li><span class="mono">float: left</span> lets elements line up side by side as columns; <span class="mono">float: right</span> moves an element to the right, such as an image with text flowing round it.</li><li><span class="mono">clear: both</span> moves an element below every float.</li></ul>
       <h3>A horizontal navigation bar</h3><ol><li><span class="mono">list-style-type: none</span> removes the bullets.</li><li>Remove the list's margin and padding.</li><li><span class="mono">display: inline</span> on each li puts them side by side.</li><li>Style the links, and add a <span class="mono">:hover</span> rule.</li></ol>` },
     { type: "web", id: "5a", lang: "CSS", q: "Turn the navigation list into a horizontal bar: no bullets, items side by side, links with no underline, and a <span class='mono'>nav a:hover</span> rule that changes the background colour.",
       starter: PAGE_HEAD + `
@@ -1121,10 +1133,27 @@ const R = {
       <div class="task-head"><span class="tag">${label}</span><span class="marks">${b.lang || "HTML"}</span></div>
       <div class="q">${b.q}</div>
       <div class="web-grid"><textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.min(28, Math.max(10, src.split("\n").length + 1))}" aria-label="Your code">${esc(src)}</textarea>
-      <div class="preview-wrap"><p class="small">Preview</p><iframe class="preview" title="Preview of your page" sandbox="allow-scripts allow-same-origin"></iframe></div></div>
+      <div class="preview-wrap"><div class="preview-bar"><p class="small">Preview</p><div class="width-toggle"><button class="ghost small-btn width-btn" type="button" data-w="375">Phone width</button><button class="ghost small-btn width-btn" type="button" data-w="">Full width</button></div></div><iframe class="preview" title="Preview of your page" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>
       <div class="actions"><button class="ghost run-btn" type="button">Update preview</button><button class="primary code-check" type="button">Check</button><button class="ghost reset-code" type="button">Reset code</button><button class="ghost model-btn" type="button" ${t.att >= 2 && t.s !== "correct" ? "" : "hidden"}>Show model answer</button></div>
       <div class="feedback" aria-live="polite">${t.s === "correct" ? "All checks passed." : ""}</div>
       <div class="model" hidden><p class="small"><b>Model answer.</b> Compare it with yours, then try writing it again without looking.</p><pre class="code">${esc(b.model)}</pre></div>
+    </section>`;
+  },
+  php(b, label) {
+    const t = S.tasks[b.id] || {};
+    const src = t.v ?? b.starter;
+    const files = Object.keys(b.files || {});
+    return `<section class="task code-task web-task php-task ${t.s === "correct" ? "is-correct" : t.s === "shown" ? "is-shown" : ""}" data-id="${b.id}" id="task-${b.id}">
+      <div class="task-head"><span class="tag">${label}</span><span class="marks">PHP</span></div>
+      <div class="q">${b.q}</div>
+      ${files.length ? `<details class="files"><summary>Other files in this website: ${files.map((f) => `<span class="mono">${f}</span>`).join(", ")}</summary>${files.map((f) => `<p class="small mono">${f}</p><pre class="code">${esc(b.files[f])}</pre>`).join("")}</details>` : ""}
+      <p class="small mono file-label">${esc(b.file)}</p>
+      <div class="web-grid"><textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.min(30, Math.max(10, src.split("\n").length + 1))}" aria-label="Your code for ${esc(b.file)}">${esc(src)}</textarea>
+      <div class="preview-wrap"><div class="preview-bar"><p class="small">Browser: <span class="mono addr">not opened yet</span></p><div class="width-toggle"><button class="ghost small-btn width-btn" type="button" data-w="375">Phone width</button><button class="ghost small-btn width-btn" type="button" data-w="">Full width</button></div></div><iframe class="preview" title="Your website running" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>
+      <pre class="console err" hidden></pre>
+      <div class="actions"><button class="ghost run-btn" type="button">Run website</button><button class="primary code-check" type="button">Check</button><button class="ghost reset-code" type="button">Reset code</button><button class="ghost model-btn" type="button" ${t.att >= 2 && t.s !== "correct" ? "" : "hidden"}>Show model answer</button></div>
+      <div class="feedback" aria-live="polite">${t.s === "correct" ? "All checks passed." : ""}</div>
+      <div class="model" hidden><p class="small"><b>Model answer.</b> Other correct versions are possible.</p><pre class="code">${esc(b.model)}</pre></div>
     </section>`;
   },
   sql(b, label) {
@@ -1224,6 +1253,15 @@ function revealAnswer(b, node) {
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = (arr) => arr[rnd(0, arr.length - 1)];
 const GEN = {
+  bin() { const n = rnd(1, 255); return { q: `Represent <b>${n}</b> in 8-bit binary.`, input: "bits", n: 8, answer: n.toString(2).padStart(8, "0"), places: "plain" }; },
+  fromBin() { const n = rnd(1, 255); return { q: `Convert <span class="mono">${n.toString(2).padStart(8, "0")}</span> to denary.`, input: "num", answer: n }; },
+  n5predef() {
+    const words = ["Glasgow", "Inverness", "Aberdeen", "Stirling", "Dundee", "Kirkwall", "Paisley", "Oban"];
+    const k = pick(["len", "round", "round1"]);
+    if (k === "len") { const w = pick(words); return { q: `What is <span class="mono">len("${w}")</span>?`, input: "num", answer: w.length }; }
+    if (k === "round") { const x = rnd(100, 999) / 10 + 0.04; return { q: `What is <span class="mono">round(${x.toFixed(2)})</span>?`, input: "num", answer: Math.round(x) }; }
+    const x = rnd(1000, 9999) / 100 + 0.004; return { q: `What is <span class="mono">round(${x.toFixed(3)}, 1)</span>?`, input: "num", answer: Math.round(x * 10) / 10 };
+  },
   twos() { const n = rnd(-128, -1); return { q: `Represent <b>${n}</b> in 8-bit two's complement.`, input: "bits", n: 8, answer: toTwos(n, 8) }; },
   fromTwos() { const n = rnd(-128, -1); return { q: `Convert <span class="mono">${toTwos(n, 8)}</span> to denary.`, input: "num", answer: n }; },
   fp() { const fr = pick([0, 0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875]); let v = rnd(0, 40) + fr; if (v === 0) v = 0.75; if (Math.random() < 0.4) v = -v; return { q: `Represent <b>${v}</b> in floating point (sign, 15-bit mantissa, 8-bit exponent).`, input: "fp", value: v }; },
@@ -1256,7 +1294,7 @@ function newGen(node) {
   let body = `<p class="q">${g.q}</p>`;
   if (g.input === "num") body += `<div class="answer-row"><input type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer"></div>`;
   if (g.input === "text") body += `<div class="answer-row"><input type="text" autocomplete="off" aria-label="Your answer"></div>`;
-  if (g.input === "bits") body += `<div class="bits">${placeRow("twos", 8)}<div class="bitrow">${bitCells("b", 8)}</div></div>`;
+  if (g.input === "bits") body += `<div class="bits">${placeRow(g.places || "twos", 8)}<div class="bitrow">${bitCells("b", 8)}</div></div>`;
   if (g.input === "fp") body += `<div class="fp"><div class="fp-part"><span class="fp-label">Sign</span><div class="bitrow">${bitCells("s", 1)}</div></div><div class="fp-part"><span class="fp-label">Mantissa (15 bits)</span><div class="bitrow">${bitCells("m", 15)}</div></div><div class="fp-part"><span class="fp-label">Exponent (8 bits)</span><div class="bitrow">${bitCells("e", 8)}</div></div></div>`;
   node.querySelector(".gen-body").innerHTML = body;
   node.querySelector(".feedback").textContent = "";
@@ -1302,7 +1340,14 @@ async function boot() {
     try {
       if (typeof loadPyodide === "undefined") importScripts(base + "pyodide.js");
       const opts = { indexURL: base };
-      if (base.indexOf("cdn.jsdelivr.net") < 0) opts.stdLibURL = base + "python_stdlib.bin";
+      if (base.indexOf("cdn.jsdelivr.net") < 0) {
+        let name = "";
+        for (const n of ["python_stdlib.bin", "python_stdlib.wasm"]) {
+          if (!name) { try { const r = await fetch(base + n, { method: "HEAD" }); if (r.ok) name = n; } catch (e) {} }
+        }
+        if (!name) throw new Error("no local Python library");
+        opts.stdLibURL = base + name;
+      }
       return await loadPyodide(opts);
     } catch (e) { lastErr = e; }
   }
@@ -1358,11 +1403,25 @@ const HIGHER_RULES = [
   [/\.index\s*\(|\.count\s*\(/, "<span class='mono'>.index()</span> and <span class='mono'>.count()</span> replace the linear search and count occurrences algorithms: write the loop yourself."],
   [/\[[^\]\n]*\bfor\b[^\]\n]*\bin\b[^\]\n]*\]/, "List comprehensions aren't in the Higher course: build the array with a fixed loop."],
 ];
+const AH_RULES = [
+  [/\.sort\s*\(|\bsorted\s*\(/, "Python's built-in sort does the work for you. The course assesses bubble sort and insertion sort, so write the algorithm yourself."],
+  [/\bbisect\b/, "<span class='mono'>bisect</span> does the binary search for you: write the algorithm yourself."],
+  [/\bimport\s+(tkinter|pygame)|\bfrom\s+(tkinter|pygame)/, "Tkinter and PyGame are pre-written frameworks, which the 2026 project rules don't allow."],
+];
+const N5_RULES = [
+  [/\bsum\s*\(/, "<span class='mono'>sum()</span> does the running total for you. The course assesses the running total algorithm, so add up the values in a loop."],
+  [/\b(max|min)\s*\(/, "<span class='mono'>max()</span> and <span class='mono'>min()</span> aren't National 5 predefined functions: traverse the array with a loop instead."],
+  [/\btry\s*:/, "try/except isn't part of National 5: validate input with a conditional (while) loop."],
+  [/\bbreak\b/, "<span class='mono'>break</span> isn't needed: use a conditional loop whose condition becomes false."],
+  [/\[[^\]]*\bfor\b[^\]]*\]/, "List comprehensions aren't part of National 5: use a fixed loop."],
+];
+const LEVEL_RULES = BOOK.level === "ah" ? AH_RULES : BOOK.level === "n5" ? N5_RULES : HIGHER_RULES;
+const LEVEL_NAME = BOOK.level === "ah" ? "Advanced Higher check" : BOOK.level === "n5" ? "National 5 check" : "Higher check";
 function higherNote(node, src) {
-  const notes = HIGHER_RULES.filter(([re]) => re.test(src.replace(/#.*$/gm, ""))).map(([, msg]) => `<li>${msg}</li>`);
+  const notes = LEVEL_RULES.filter(([re]) => re.test(src.replace(/#.*$/gm, ""))).map(([, msg]) => `<li>${msg}</li>`);
   const box = node.querySelector(".higher-note");
   box.hidden = !notes.length;
-  box.innerHTML = notes.length ? `<b>Higher check</b><ul>${notes.join("")}</ul>` : "";
+  box.innerHTML = notes.length ? `<b>${LEVEL_NAME}</b><ul>${notes.join("")}</ul>` : "";
 }
 function showConsole(node, text, isError) {
   const c = node.querySelector(".console");
@@ -1492,18 +1551,34 @@ function sqlLiteral(v) {
   if (typeof v === "boolean") return v ? "1" : "0";
   return "'" + String(v).replace(/'/g, "''") + "'";
 }
-function freshDb(SQL) {
+// MySQL (as used in school) -> SQLite (what runs in the page)
+function mysqlSql(s) {
+  return s
+    .replace(/\b(CREATE|DROP)\s+DATABASE\s+(IF\s+(NOT\s+)?EXISTS\s+)?\w+\s*;?/gi, "")
+    .replace(/\bUSE\s+\w+\s*;/gi, "")
+    .replace(/\bINT(EGER)?(\s*\(\s*\d+\s*\))?(?=[^,()]*\bAUTO_INCREMENT\b)/gi, "INTEGER")
+    .replace(/\s*\bAUTO_INCREMENT\b/gi, "")
+    .replace(/\)\s*ENGINE\s*=\s*\w+/gi, ")")
+    .replace(/(>=|<=|<>|!=|>|<|=)\s*ANY\s*\(\s*SELECT\s+(DISTINCT\s+)?([\w.]+)\s+FROM/gi, (m, op, d, c) =>
+      op === "=" ? `IN (SELECT ${c} FROM` : op === ">" || op === ">=" ? `${op} (SELECT MIN(${c}) FROM` : op === "<" || op === "<=" ? `${op} (SELECT MAX(${c}) FROM` : m);
+}
+function seedSql() {
+  if (typeof DB === "undefined") return "";
+  let out = DB.schema + "\n";
+  for (const [name, tb] of Object.entries(DB.tables)) for (const r of tb.rows) out += `INSERT INTO ${name} (${tb.cols.join(", ")}) VALUES (${r.map(sqlLiteral).join(", ")});\n`;
+  return out;
+}
+function freshDb(SQL, b) {
   const db = new SQL.Database();
-  db.exec(DB.schema);
-  for (const [name, tb] of Object.entries(DB.tables)) {
-    for (const r of tb.rows) db.exec(`INSERT INTO ${name} (${tb.cols.join(", ")}) VALUES (${r.map(sqlLiteral).join(", ")});`);
-  }
+  db.exec("PRAGMA foreign_keys = ON;");
+  if (!(b && b.empty)) db.exec(seedSql());
+  if (b && b.setup) db.exec(mysqlSql(b.setup));
   return db;
 }
-function runSql(SQL, sql) {
-  const db = freshDb(SQL);
+function runSql(SQL, sql, b) {
+  const db = freshDb(SQL, b);
   try {
-    const res = db.exec(sql);
+    const res = db.exec(mysqlSql(sql));
     const changed = db.getRowsModified();
     return { ok: true, res, changed, db };
   } catch (err) {
@@ -1527,6 +1602,22 @@ function sameResult(a, b, ordered, names) {
   for (let i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) return "Your rows contain different values from the answer. Check your conditions and any calculations.";
   return null;
 }
+function sqlHelpers(db) {
+  const q = (sql) => { const r = db.exec(sql); return r.length ? r[0] : { columns: [], values: [] }; };
+  const tables = () => q("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").values.map((r) => r[0]);
+  const findTable = (name) => tables().find((t) => t.toLowerCase() === name.toLowerCase());
+  const cols = (t) => q(`PRAGMA table_info(${t})`).values.map((r) => ({ name: r[1], type: String(r[2]).toLowerCase(), notnull: !!r[3], pk: r[5] }));
+  const fks = (t) => q(`PRAGMA foreign_key_list(${t})`).values.map((r) => ({ table: r[2], from: r[3], to: r[4] }));
+  const sqlOf = (t) => (q(`SELECT sql FROM sqlite_master WHERE name = '${t}'`).values[0] || [""])[0];
+  const tryRun = (sql) => { try { db.exec(mysqlSql(sql)); return null; } catch (e) { return e.message; } };
+  return { q, tables, findTable, cols, fks, sqlOf, tryRun };
+}
+function structureHtml(db) {
+  const h = sqlHelpers(db);
+  const ts = h.tables();
+  if (!ts.length) return `<p class="small">The database has no tables.</p>`;
+  return `<p class="small">Tables in the database now:</p>` + ts.map((t) => `<p class="small mono"><b>${esc(t)}</b>: ${h.cols(t).map((c) => esc(c.name + " " + c.type + (c.pk ? " (primary key)" : "") + (c.notnull && !c.pk ? " not null" : ""))).join(", ")}${h.fks(t).map((f) => esc(`; ${f.from} → ${f.table}(${f.to})`)).join("")}</p>`).join("");
+}
 async function sqlTask(b, node, mode) {
   const src = node.querySelector(".editor").value;
   const fb = node.querySelector(".feedback");
@@ -1534,12 +1625,13 @@ async function sqlTask(b, node, mode) {
   fb.textContent = sqlReady ? "" : "Loading the database…";
   let SQL;
   try { SQL = await loadSql(); } catch (e) { fb.textContent = "The database couldn't load. Check your internet connection and try again."; return; }
-  const mine = runSql(SQL, src);
+  const mine = runSql(SQL, src, b);
   if (!mine.ok) { out.innerHTML = `<pre class="console err">${esc(mine.error)}</pre>`; fb.textContent = "Your SQL has an error: read the message above."; }
   if (mode === "run") {
     if (mine.ok) {
       out.innerHTML = mine.res.length ? tableHtml(mine.res[mine.res.length - 1]) : `<p class="small">Statement ran. ${mine.changed} row${mine.changed === 1 ? "" : "s"} changed.</p>`;
       if (b.verify && !mine.res.length) { const v = mine.db.exec(b.verify); out.innerHTML += `<p class="small">The table afterwards:</p>` + tableHtml(v[0]); }
+      else if (!mine.res.length) out.innerHTML += structureHtml(mine.db);
       fb.textContent = "Query ran. Press Check to test it.";
     }
     mine.db.close();
@@ -1550,8 +1642,11 @@ async function sqlTask(b, node, mode) {
   let problem = null;
   if (!mine.ok) problem = "Your SQL has an error.";
   else {
-    const model = runSql(SQL, b.model);
-    if (b.verify) {
+    const model = runSql(SQL, b.model, b);
+    if (b.check) {
+      try { problem = b.check(sqlHelpers(mine.db)); } catch (err) { problem = "Your database couldn't be checked: " + err.message; }
+      out.innerHTML = structureHtml(mine.db);
+    } else if (b.verify) {
       const mv = mine.db.exec(b.verify)[0], wv = model.db.exec(b.verify)[0];
       problem = sameResult(mv, wv, true, false);
       if (problem) problem = "The table isn't changed in the right way. Check your WHERE condition and the values you set.";
@@ -1576,6 +1671,134 @@ async function sqlTask(b, node, mode) {
   }
   save();
 }
+
+// ---------- PHP tasks: PHP 8.3 running in a worker ----------
+let phpW = null, phpN = 0, phpBoot = null;
+const phpPend = {};
+function phpWorker() {
+  if (phpBoot) return phpBoot;
+  phpBoot = new Promise((resolve, reject) => {
+    if (!LIB_BASE) { reject(new Error("PHP needs the site to be served over http(s).")); return; }
+    phpW = new Worker(LIB_BASE + "php/php-worker.js", { type: "module" });
+    phpW.onmessage = (e) => {
+      if (e.data.type === "boot") { resolve(); return; }
+      const p = phpPend[e.data.id];
+      if (p) { delete phpPend[e.data.id]; p(e.data); }
+    };
+    phpW.onerror = (e) => reject(new Error(e.message || "PHP couldn't start"));
+  });
+  phpBoot.catch(() => { phpBoot = null; });
+  return phpBoot;
+}
+async function phpCall(m, ms) {
+  await phpWorker();
+  return new Promise((resolve) => {
+    m.id = ++phpN;
+    const timer = setTimeout(() => {
+      delete phpPend[m.id];
+      phpW.terminate(); phpBoot = null; phpLive = null;
+      resolve({ ok: false, timeout: true, error: "Your PHP took too long, so it was stopped. Check for a loop that never ends." });
+    }, ms || 8000);
+    phpPend[m.id] = (d) => { clearTimeout(timer); resolve(d); };
+    phpW.postMessage(m);
+  });
+}
+let phpLive = null;   // which task's website is loaded in the worker
+function phpFiles(b, node) { return Object.assign({}, b.files || {}, { [b.file]: node.querySelector(".editor").value }); }
+async function phpReset(b, node, files) {
+  const r = await phpCall({ cmd: "reset", files, seed: seedSql() }, 90000);
+  phpLive = r.ok ? b.id : null;
+  return r;
+}
+function phpErrorLine(r) {
+  const e = (r.errors || "").split("\n").find((l) => /Fatal|Parse error|syntax error/i.test(l)) || "";
+  return e.replace(/^PHP\s+/, "").replace(/ in \/www\//, " in ").trim();
+}
+function inlineAssets(html, files) {
+  return html.replace(/<link[^>]*href=["']([^"']+\.css)["'][^>]*>/gi, (m, f) => (files[f] != null ? `<style>${files[f]}</style>` : m));
+}
+function showPhpPage(b, node, page, r, files) {
+  node._page = page.split("?")[0];
+  node.querySelector(".addr").textContent = page;
+  const con = node.querySelector(".console");
+  const fatal = phpErrorLine(r);
+  con.hidden = !(fatal || !r.ok || r.status === 404);
+  con.textContent = !r.ok ? r.error : r.status === 404 ? r.errors : fatal;
+  const nav = `<script>(function(){var id=${JSON.stringify(b.id)};
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;e.preventDefault();var h=a.getAttribute("href")||"";if(/^(https?:|mailto:|tel:|#)/.test(h))return;parent.postMessage({wbNav:id,href:h},"*");},true);
+document.addEventListener("submit",function(e){e.preventDefault();var f=e.target,fd=new FormData(f);if(e.submitter&&e.submitter.name)fd.append(e.submitter.name,e.submitter.value);parent.postMessage({wbNav:id,href:f.getAttribute("action")||"",method:(f.getAttribute("method")||"GET").toUpperCase(),body:new URLSearchParams(fd).toString()},"*");},true);})();<\/script>`;
+  let html = withImages(inlineAssets(r.text || "", files));
+  html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + nav) : nav + html;
+  node.querySelector(".preview").srcdoc = html;
+}
+async function phpOpen(b, node, page, method, body) {
+  const fb = node.querySelector(".feedback");
+  const files = phpFiles(b, node);
+  if (phpLive !== b.id || node._dirty !== false) {
+    fb.textContent = phpBoot ? "Starting your website…" : "Loading PHP (the first time takes a few seconds)…";
+    const rr = await phpReset(b, node, files);
+    if (!rr.ok) { fb.textContent = "PHP couldn't start: " + rr.error; return; }
+    node._dirty = false;
+  }
+  const r = await phpCall({ cmd: "request", page, method: method || "GET", body: body || "" });
+  showPhpPage(b, node, page, r, files);
+  fb.textContent = r.timeout ? r.error : "Use the page in the browser box. Press Check to test your code.";
+}
+function resolveHref(node, href) {
+  const cur = node._page || "";
+  href = (href || "").replace(/^\.\//, "");
+  if (!href) return cur;
+  if (href.startsWith("?")) return cur + href;
+  return href;
+}
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || !d.wbNav) return;
+  const node = document.getElementById("task-" + d.wbNav);
+  if (!node) return;
+  const b = node._block;
+  let page = resolveHref(node, d.href);
+  if (d.method === "POST") phpOpen(b, node, page, "POST", d.body);
+  else phpOpen(b, node, d.body != null && d.body !== "" ? page.split("?")[0] + "?" + d.body : page, "GET");
+});
+const enc = (o) => new URLSearchParams(o || {}).toString();
+async function phpCheck(b, node) {
+  const fb = node.querySelector(".feedback");
+  const t = T(b.id);
+  const files = phpFiles(b, node);
+  t.v = files[b.file]; t.att++;
+  fb.textContent = phpBoot ? "Testing your website…" : "Loading PHP (the first time takes a few seconds)…";
+  let problem = null;
+  const rr = await phpReset(b, node, files);
+  node._dirty = true;
+  if (!rr.ok) problem = "PHP couldn't start: " + rr.error;
+  let last = null, lastPage = b.entry || b.file;
+  for (const step of problem ? [] : b.checks) {
+    if (step.php) await phpCall({ cmd: "write", name: "__check.php", text: step.php });
+    const page = step.php ? "__check.php" : step.page + (step.get ? "?" + enc(step.get) : "");
+    const r = await phpCall({ cmd: "request", page, method: step.post ? "POST" : "GET", body: enc(step.post) });
+    if (!r.ok) { problem = r.error; break; }
+    if (!step.php) { last = r; lastPage = page; }
+    const fatal = phpErrorLine(r);
+    if (fatal) { problem = "PHP stopped with an error: " + fatal; break; }
+    if (r.status === 404) { problem = r.errors; break; }
+    const doc = new DOMParser().parseFromString(r.text || "", "text/html");
+    try { problem = step.expect(doc, r.text || "", r); } catch (err) { problem = "The check couldn't read your page: " + err.message; }
+    if (problem) break;
+  }
+  if (last) showPhpPage(b, node, lastPage, last, files);
+  if (!problem) {
+    if (t.s !== "shown") t.s = "correct";
+    node.classList.add("is-correct"); node.classList.remove("is-shown");
+    fb.textContent = "All checks passed.";
+    node.querySelector(".model-btn").hidden = true;
+  } else {
+    fb.textContent = "Not yet: " + problem;
+    if (t.att >= 2) node.querySelector(".model-btn").hidden = false;
+  }
+  save();
+}
+const pageText = (doc) => (doc.body ? doc.body.textContent : "").replace(/\s+/g, " ");
 
 // ---------- views ----------
 const $main = () => document.getElementById("main");
@@ -1610,7 +1833,7 @@ function renderHome() {
   const all = CHAPTERS.map(progress);
   const done = all.reduce((a, p) => a + p.done, 0), total = all.reduce((a, p) => a + p.total, 0);
   const next = CHAPTERS.find((c) => { const p = progress(c); return p.done < p.total; }) || CHAPTERS[0];
-  $main().innerHTML = `<header class="hero"><p class="eyebrow">Higher Computing Science</p><h2>${BOOK.short} workbook</h2>
+  $main().innerHTML = `<header class="hero"><p class="eyebrow">${COURSE}</p><h2>${BOOK.short} workbook</h2>
     <p class="lede">Learn a little, try it straight away, get instant feedback. Every chapter starts with quick recall from earlier chapters and ends with exam practice and a confidence check.</p>
     <div class="hero-stats"><div><b>${done}</b><span>of ${total} tasks done</span></div><a class="primary big" href="#${next.id}">${done ? "Continue" : "Start"}: ${next.title}</a></div></header>
     <div class="cards">${CHAPTERS.map((c, i) => { const p = all[i]; const rag = S.rag[c.id] || []; const conf = rag.filter((x) => x === 2).length; return `<a class="card ${p.done === p.total ? "complete" : ""}" href="#${c.id}"><span class="num">${c.num}</span><span class="ct">${c.title}</span><span class="bar"><span style="width:${(100 * p.done) / p.total}%"></span></span><span class="small">${p.done}/${p.total} tasks${conf ? ` · ${conf}/${c.intentions.length} confident` : ""}</span></a>`; }).join("")}</div>
@@ -1657,6 +1880,16 @@ function bindChapter(ch) {
     const b = byId[node.dataset.id];
     const t = T(b.id);
     const fb = node.querySelector(".feedback");
+    const wbtn = e.target.closest(".width-btn");
+    if (wbtn) { const f = node.querySelector(".preview"); f.style.width = wbtn.dataset.w ? wbtn.dataset.w + "px" : ""; return; }
+    if (b.type === "php") {
+      node._block = b;
+      if (e.target.closest(".run-btn")) { node._dirty = true; phpOpen(b, node, b.entry || b.file, b.runPost ? "POST" : "GET", b.runPost ? enc(b.runPost) : ""); }
+      else if (e.target.closest(".code-check")) phpCheck(b, node).then(() => refreshProgress(ch));
+      else if (e.target.closest(".reset-code")) { node.querySelector(".editor").value = b.starter || ""; t.v = b.starter || ""; node._dirty = true; save(); }
+      else if (e.target.closest(".model-btn")) { node.querySelector(".model").hidden = false; if (t.s !== "correct") { t.s = "shown"; node.classList.add("is-shown"); } save(); refreshProgress(ch); }
+      return;
+    }
     if (b.type === "code" || b.type === "web" || b.type === "sql") {
       const run = b.type === "code" ? (m) => codeRun(b, node, m) : b.type === "sql" ? (m) => sqlTask(b, node, m) : (m) => (m === "run" ? renderPreview(node, node.querySelector(".editor").value) : webCheck(b, node));
       if (e.target.closest(".run-btn")) run("run");
@@ -1706,6 +1939,7 @@ function bindChapter(ch) {
     const t = T(ta.closest(".task").dataset.id);
     t.v = ta.value;
     save();
+    const pn = ta.closest(".php-task"); if (pn) pn._dirty = true;
   };
   m.onkeydown = (e) => {
     if (e.key === "Enter" && e.target.classList && e.target.classList.contains("stdin-in")) { e.preventDefault(); e.target.parentNode.querySelector(".stdin-send").click(); return; }
